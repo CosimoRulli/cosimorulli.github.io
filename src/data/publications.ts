@@ -18,8 +18,37 @@ export interface PublicationGroup {
 
 export const publications: PublicationGroup[] = [
   {
+    year: 2027,
+    papers: [
+      {
+        venueTag: 'ICDE',
+        title: 'Compact and Efficient Indexes for Learned Sparse Retrieval',
+        authors: 'Franco Maria Nardini, Luca Rizzo, Cosimo Rulli, Rossano Venturini',
+        venue: 'ICDE',
+        short: 'ICDE • 2027',
+        note: 'to appear',
+      },
+    ],
+  },
+  {
     year: 2026,
     papers: [
+      {
+        venueTag: 'CIKM',
+        title: 'Neural Lexical Search with Learned Sparse Retrieval',
+        authors: 'Andrew Yates, Carlos Lassance, Cosimo Rulli, Eugene Yang, Sean MacAvaney, Siddharth A. K. Singh, Thong Nguyen, Yibin Lei',
+        venue: 'CIKM',
+        short: 'CIKM • 2026',
+        note: 'tutorial, to appear',
+      },
+      {
+        venueTag: 'CIKM',
+        title: 'Lossless Compression of Proximity Graph Indexes for Efficient Approximate Nearest Neighbors Search',
+        authors: 'Francesco Benocci, Leonard Dahlmann, Francesco Gargiulo, Tobias Heuer, Silvio Martinico, Franco Maria Nardini, Cosimo Rulli, Rossano Venturini',
+        venue: 'CIKM',
+        short: 'CIKM • 2026',
+        note: 'to appear',
+      },
       {
         venueTag: 'ECIR',
         title: 'Neural Lexical Search with Learned Sparse Retrieval',
@@ -53,20 +82,13 @@ export const publications: PublicationGroup[] = [
         doi: 'https://doi.org/10.1007/978-3-032-21321-1_57',
       },
       {
-        venueTag: 'SIGIR',
-        title: 'Sparton: Fast and Memory-Efficient Triton Kernel for Learned Sparse Retrieval',
-        authors: 'Thong Nguyen, Cosimo Rulli, Franco Maria Nardini, Rossano Venturini, Andrew Yates',
-        venue: 'SIGIR',
-        short: 'SIGIR • 2026',
-        note: 'Accepted (to appear)',
-      },
-      {
-        venueTag: 'SIGIR',
-        title: 'Efficient Multivector Retrieval with Token-Aware Clustering and Hierarchical Indexing',
-        authors: 'Silvio Martinico, Franco Maria Nardini, Cosimo Rulli, Rossano Venturini',
-        venue: 'SIGIR',
-        short: 'SIGIR • 2026',
-        note: 'Accepted (to appear)',
+        venueTag: 'EMNLP',
+        title: 'PUMA: Post-Hoc Sparsification of Universal Multimodal Embeddings for Efficient Retrieval',
+        authors: 'Matteo Attimonelli, Alessandro De Bellis, Franco Maria Nardini, Claudio Pomo, Cosimo Rulli, Rossano Venturini, Tommaso Di Noia',
+        venue: 'EMNLP',
+        short: 'EMNLP • 2026',
+        note: 'to appear',
+        doi: 'https://doi.org/10.48550/arXiv.2608.25780',
       },
       {
         venueTag: 'ICWSM',
@@ -75,6 +97,22 @@ export const publications: PublicationGroup[] = [
         venue: 'ICWSM',
         short: 'ICWSM • 2026',
         doi: 'https://doi.org/10.48550/arXiv.2601.23063',
+      },
+      {
+        venueTag: 'SIGIR',
+        title: 'Sparton: Fast and Memory-Efficient Triton Kernel for Learned Sparse Retrieval',
+        authors: 'Thong Nguyen, Cosimo Rulli, Franco Maria Nardini, Rossano Venturini, Andrew Yates',
+        venue: 'SIGIR',
+        short: 'SIGIR • 2026',
+        doi: 'https://doi.org/10.1145/3805712.3809976',
+      },
+      {
+        venueTag: 'SIGIR',
+        title: 'Efficient Multivector Retrieval with Token-Aware Clustering and Hierarchical Indexing',
+        authors: 'Silvio Martinico, Franco Maria Nardini, Cosimo Rulli, Rossano Venturini',
+        venue: 'SIGIR',
+        short: 'SIGIR • 2026',
+        doi: 'https://doi.org/10.1145/3805712.3809927',
       },
     ],
   },
