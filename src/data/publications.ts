@@ -27,12 +27,39 @@ export const publications: PublicationGroup[] = [
         venue: 'ICDE',
         short: 'ICDE • 2027',
         note: 'to appear',
+        doi: 'https://doi.org/10.48550/arXiv.2610.12300',
       },
     ],
   },
   {
     year: 2026,
     papers: [
+      {
+        venueTag: 'arXiv',
+        title: 'SPARSEUP: Towards Better Recipes for Training Modern Learned Sparse Retrievers',
+        authors: 'Thibault Formal, Pierre Erbacher, Cosimo Rulli, Paulo Roberto Moura Junior',
+        venue: 'arXiv',
+        short: 'arXiv • 2026',
+        doi: 'https://doi.org/10.48550/arXiv.2611.09680',
+      },
+      {
+        venueTag: 'arXiv',
+        title: 'Modular and Efficient Approximate Nearest Neighbors Search with Vectorium and kANNolo',
+        authors: 'Silvio Martinico, Franco Maria Nardini, Cosimo Rulli, Rossano Venturini',
+        venue: 'arXiv',
+        short: 'arXiv • 2026',
+        note: 'submitted to Information Systems',
+        doi: 'https://doi.org/10.48550/arXiv.2611.03927',
+        code: 'https://github.com/TusKANNy/papers_reproducibility/tree/main/information-systems-vectorium-kannolo',
+      },
+      {
+        venueTag: 'arXiv',
+        title: 'Getting a GRIP on Graph-Based Search for Learned Sparse Retrieval',
+        authors: 'Vihan Lakshman, Franco Maria Nardini, Cosimo Rulli, Rossano Venturini',
+        venue: 'arXiv',
+        short: 'arXiv • 2026',
+        doi: 'https://doi.org/10.48550/arXiv.2610.30425',
+      },
       {
         venueTag: 'CIKM',
         title: 'Neural Lexical Search with Learned Sparse Retrieval',
@@ -48,6 +75,7 @@ export const publications: PublicationGroup[] = [
         venue: 'CIKM',
         short: 'CIKM • 2026',
         note: 'to appear',
+        doi: 'https://doi.org/10.48550/arXiv.2610.37176',
       },
       {
         venueTag: 'EMNLP',

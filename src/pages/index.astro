@@ -2,27 +2,89 @@
 import { publications } from '../data/publications';
 import { awards } from '../data/awards';
 import PublicationCard from '../components/PublicationCard.astro';
-import profileImage from '../assets/profile-page.png';
+import profileImage from '../assets/profile.jpg';
 import '../styles/global.css';
 
-const NAV_LINKS = [
-  { label: 'Home',          href: '#home' },
-  { label: 'Publications',  href: '#publications' },
-  { label: 'Awards',        href: '#awards' },
-  { label: 'Organizations', href: '#organizations' },
-  { label: 'Contact',       href: '#contact' },
-];
+const SCHOLAR = 'https://scholar.google.com/citations?user=mQPpmvUAAAAJ&hl=en&oi=ao';
 
-const ORGANIZATIONS = [
+const EXPERIENCE = [
+  {
+    name: 'Linkup',
+    role: 'Research Scientist',
+    when: 'Now',
+    description:
+      'Building the search layer for AI: retrieval, ranking and indexing that let LLM applications ground their answers in fresh web content.',
+    href: 'https://www.linkup.so',
+    linkLabel: 'linkup.so',
+  },
+  {
+    name: 'ISTI-CNR',
+    role: 'Researcher',
+    when: 'Previously',
+    description:
+      'High Performance Computing Lab, Pisa. Research on efficient information retrieval: approximate nearest neighbor search, learned sparse retrieval and neural network compression.',
+    href: 'https://hpc.isti.cnr.it',
+    linkLabel: 'hpc.isti.cnr.it',
+  },
   {
     name: 'TusKANNy',
     role: 'Member',
+    when: 'Ongoing',
     description:
       'Research team building state-of-the-art algorithms and open-source tools for Approximate Nearest Neighbor search across dense, sparse, and multi-vector representations. Based in Pisa, Tuscany.',
     href: 'https://tuskanny.com/it/',
     linkLabel: 'tuskanny.com',
   },
 ];
+
+const CONTACTS = [
+  { label: 'Email', text: 'cosimo.rulli@gmail.com', href: 'mailto:cosimo.rulli@gmail.com' },
+  { label: 'GitHub', text: 'github.com/CosimoRulli', href: 'https://github.com/CosimoRulli' },
+  { label: 'Scholar', text: 'Google Scholar', href: SCHOLAR },
+  { label: 'DBLP', text: 'dblp.org/pid/314/6672', href: 'https://dblp.org/pid/314/6672.html' },
+  { label: 'ORCID', text: 'orcid.org/0000-0003-0194-361X', href: 'https://orcid.org/0000-0003-0194-361X' },
+];
+
+const paperCount = publications.reduce((n, g) => n + g.papers.length, 0);
+
+// ---- The navigation graph: every vertex is a section ----
+const CENTER = { x: 260, y: 260 };
+const NODES = [
+  { id: 'publications', label: 'Publications', sub: `${paperCount} papers`, x: 92,  y: 112, leaves: publications.length },
+  { id: 'awards',       label: 'Awards',       sub: `${awards.length} awards`, x: 432, y: 98,  leaves: awards.length },
+  { id: 'experience',   label: 'Experience',   sub: `${EXPERIENCE.length} places`, x: 446, y: 402, leaves: EXPERIENCE.length },
+  { id: 'contact',      label: 'Contact',      sub: `${CONTACTS.length} links`, x: 104, y: 418, leaves: 0 },
+];
+const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
+// Rim edges (the hub edges to the centre are drawn separately).
+const RIM = [
+  ['publications', 'awards'],
+  ['awards', 'experience'],
+  ['experience', 'contact'],
+  ['contact', 'publications'],
+];
+
+// Small leaf vertices around a section, pointing away from the centre:
+// one per publication year, award, or place.
+const leavesOf = (n: (typeof NODES)[number]) => {
+  // Fan out sideways (away from the centre) so labels above/below stay clear.
+  const base = n.x < CENTER.x ? Math.PI : 0;
+  const spread = 1.3;
+  return Array.from({ length: n.leaves }, (_, i) => {
+    const t = n.leaves === 1 ? 0 : i / (n.leaves - 1) - 0.5;
+    const a = base + t * spread;
+    const r = 52 + (i % 2) * 10;
+    return { x: n.x + Math.cos(a) * r, y: n.y + Math.sin(a) * r };
+  });
+};
+
+// Mini graph (fixed navigation): same topology, home as a regular vertex.
+const MINI = [
+  { id: 'home', label: 'Home', x: 260, y: 260 },
+  ...NODES.map(({ id, label, x, y }) => ({ id, label, x, y })),
+];
+const MINI_EDGES = [...NODES.map((n) => ['home', n.id]), ...RIM];
+const miniById = Object.fromEntries(MINI.map((n) => [n.id, n]));
 ---
 
 <!doctype html>
@@ -31,183 +93,188 @@ const ORGANIZATIONS = [
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cosimo Rulli</title>
-  <meta name="description" content="Researcher in Computer Science — efficient retrieval systems, vector search, and learned sparse retrieval." />
+  <meta name="description" content="Cosimo Rulli — Research Scientist at Linkup. Efficient retrieval systems, vector search, and learned sparse retrieval." />
+  <meta name="theme-color" content="#1a1b26" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 </head>
 <body>
 
-  <!-- ---- Navigation ---- -->
-  <nav class="nav" aria-label="Main navigation">
-    <div class="nav-inner">
-      <a class="nav-logo" href="#home">C.RULLI</a>
-      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links" role="list">
-        {NAV_LINKS.map(({ label, href }) => (
-          <li><a href={href} data-nav-link>{label}</a></li>
-        ))}
-      </ul>
-    </div>
+  <a class="skip-link" href="#publications">Skip to content</a>
+
+  <!-- ---- Fixed mini graph: navigation ---- -->
+  <nav class="graph-nav" aria-label="Sections">
+    <svg class="mini-graph" viewBox="-110 10 740 490" role="presentation">
+      {MINI_EDGES.map(([a, b]) => (
+        <line class="mini-edge" data-a={a} data-b={b}
+          x1={miniById[a].x} y1={miniById[a].y} x2={miniById[b].x} y2={miniById[b].y} />
+      ))}
+      {MINI.map((n) => (
+        <a href={`#${n.id}`} class="mini-node" data-nav-link={n.id} aria-label={n.label}>
+          <circle class="mini-hit" cx={n.x} cy={n.y} r="58" />
+          <circle class="mini-dot" cx={n.x} cy={n.y} r={n.id === 'home' ? 30 : 24} />
+          <text x={n.x} y={n.y + (n.y > 300 ? 72 : -46)} text-anchor="middle">{n.label}</text>
+        </a>
+      ))}
+    </svg>
   </nav>
 
   <!-- ---- Home ---- -->
-  <section id="home">
-    <div class="section-inner">
-      <p class="section-label">Researcher in Computer Science</p>
-      <div class="hero-row">
-        <div class="hero-content">
-          <h1 class="hero-title">Cosimo<br />Rulli</h1>
-          <p class="hero-bio">
-            I work on <strong>information retrieval</strong> at
-            <strong>ISTI-CNR</strong>, Pisa. My research focuses on making search
-            fast and scalable — from <strong>approximate nearest neighbor search</strong>
-            to <strong>learned sparse representations</strong> and
-            <strong>neural network compression</strong>.
-          </p>
-          <div class="hero-links">
-            <a class="hero-link" href="https://github.com/CosimoRulli" target="_blank" rel="noopener">
-              <svg class="icon icon-fill" aria-hidden="true" viewBox="0 0 16 16">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-              </svg>
-              GitHub
-            </a>
-            <a class="hero-link" href="https://scholar.google.com/citations?user=mQPpmvUAAAAJ&hl=en&oi=ao" target="_blank" rel="noopener">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M3 7.5 12 3l9 4.5L12 12 3 7.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-                <path d="M7 10v5.2c0 .7.4 1.3 1 1.6 1.2.7 2.6 1.2 4 1.2s2.8-.5 4-1.2c.6-.3 1-.9 1-1.6V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                <path d="M21 8v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-              </svg>
-              Scholar
-            </a>
-            <a class="hero-link" href="https://dblp.org/pid/314/6672.html" target="_blank" rel="noopener">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                <ellipse cx="12" cy="6" rx="7.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.6" />
-                <path d="M4.5 6v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-                <path d="M4.5 12v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-              </svg>
-              DBLP
-            </a>
-            <a class="hero-link" href="https://orcid.org/0000-0003-0194-361X" target="_blank" rel="noopener">
-              <svg class="icon icon-fill" aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M12 0C5.372 0 0 5.372 0 12c0 6.628 5.372 12 12 12 6.628 0 12-5.372 12-12C24 5.372 18.628 0 12 0Zm-2.59 6.76h1.84v10.48H9.41V6.76Zm.92-1.9a1.16 1.16 0 1 1 0 2.32 1.16 1.16 0 0 1 0-2.32Zm3.14 1.9h3.4c3.1 0 5.02 2.1 5.02 5.24 0 3.34-1.98 5.24-5.02 5.24h-3.4V6.76Zm1.84 1.7v7.08h1.47c1.95 0 3.13-1.17 3.13-3.54 0-2.2-1.13-3.54-3.13-3.54h-1.47Z" />
-              </svg>
-              ORCID
-            </a>
-          </div>
+  <header id="home" class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <p class="kicker"><span class="kicker-dot"></span>Research Scientist @ Linkup</p>
+        <h1 class="hero-title">Cosimo<br /><span class="grad-text">Rulli</span></h1>
+        <p class="hero-bio">
+          I am a <strong>Research Scientist</strong> at <a href="https://www.linkup.so" target="_blank" rel="noopener">Linkup</a>,
+          working on search for AI. Before that I was a researcher at <strong>ISTI-CNR</strong>, Pisa.
+          My research is about making retrieval fast and scalable: <strong>approximate nearest neighbor search</strong>,
+          <strong>learned sparse representations</strong>, <strong>multi-vector retrieval</strong> and
+          <strong>neural network compression</strong>.
+        </p>
+        <div class="hero-links">
+          <a class="chip" href="https://github.com/CosimoRulli" target="_blank" rel="noopener">GitHub</a>
+          <a class="chip" href={SCHOLAR} target="_blank" rel="noopener">Scholar</a>
+          <a class="chip" href="https://dblp.org/pid/314/6672.html" target="_blank" rel="noopener">DBLP</a>
+          <a class="chip" href="https://orcid.org/0000-0003-0194-361X" target="_blank" rel="noopener">ORCID</a>
         </div>
-        <img
-          class="hero-profile"
-          src={profileImage.src}
-          width={profileImage.width}
-          height={profileImage.height}
-          alt="Profile photo"
-          loading="eager"
-          decoding="async"
-        />
+        <p class="hero-hint">Pick a vertex to explore <span aria-hidden="true">→</span></p>
       </div>
+
+      <!-- Hero graph: the photo is the hub, sections are the vertices -->
+      <svg class="hero-graph" viewBox="0 0 520 520" aria-label="Site map">
+        <defs>
+          <clipPath id="avatar-clip"><circle cx={CENTER.x} cy={CENTER.y} r="92" /></clipPath>
+          <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7aa2f7" />
+            <stop offset=".55" stop-color="#bb9af7" />
+            <stop offset="1" stop-color="#f7768e" />
+          </linearGradient>
+        </defs>
+
+        <g class="edges">
+          {NODES.map((n) => (
+            <line class="edge" data-a="home" data-b={n.id} x1={CENTER.x} y1={CENTER.y} x2={n.x} y2={n.y} />
+          ))}
+          {RIM.map(([a, b]) => (
+            <line class="edge edge-rim" data-a={a} data-b={b}
+              x1={byId[a].x} y1={byId[a].y} x2={byId[b].x} y2={byId[b].y} />
+          ))}
+          {NODES.map((n) => leavesOf(n).map((l) => (
+            <line class="edge edge-leaf" data-a={n.id} data-b={n.id} x1={n.x} y1={n.y} x2={l.x} y2={l.y} />
+          )))}
+        </g>
+
+        {NODES.map((n) => leavesOf(n).map((l) => (
+          <circle class="leaf" data-parent={n.id} cx={l.x} cy={l.y} r="5" />
+        )))}
+
+        <g class="hub">
+          <circle class="hub-ring" cx={CENTER.x} cy={CENTER.y} r="99" />
+          <image href={profileImage.src} x={CENTER.x - 92} y={CENTER.y - 92} width="184" height="184"
+            clip-path="url(#avatar-clip)" preserveAspectRatio="xMidYMid slice" />
+        </g>
+
+        {NODES.map((n) => (
+          <a href={`#${n.id}`} class="node" data-node={n.id} aria-label={`${n.label}: ${n.sub}`}>
+            <circle class="node-halo" cx={n.x} cy={n.y} r="40" />
+            <circle class="node-dot" cx={n.x} cy={n.y} r="26" />
+            <text class="node-label" x={n.x} y={n.y + (n.y > 260 ? 58 : -48)} text-anchor="middle">{n.label}</text>
+            <text class="node-sub" x={n.x} y={n.y + (n.y > 260 ? 76 : -32)} text-anchor="middle">{n.sub}</text>
+          </a>
+        ))}
+      </svg>
     </div>
-  </section>
+  </header>
 
-  <hr class="section-divider" />
+  <main>
+    <!-- ---- Publications ---- -->
+    <section id="publications">
+      <div class="section-inner">
+        <div class="section-head">
+          <span class="section-node" aria-hidden="true"></span>
+          <h2 class="section-title">Publications</h2>
+          <span class="section-meta">{paperCount} papers</span>
+        </div>
+        {publications.map((group) => (
+          <div class="pub-year-group">
+            <h3 class="pub-year">{group.year}</h3>
+            <div class="pub-list">
+              {group.papers.map((paper) => <PublicationCard {...paper} />)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
 
-  <!-- ---- Publications ---- -->
-  <section id="publications">
-    <div class="section-inner">
-      <p class="section-label">Research output</p>
-      {publications.map((group) => (
-        <div class="pub-year-group">
-          <h2 class="pub-year">{group.year}</h2>
-          {group.papers.map((paper) => (
-            <PublicationCard {...paper} />
+    <!-- ---- Awards ---- -->
+    <section id="awards">
+      <div class="section-inner">
+        <div class="section-head">
+          <span class="section-node" aria-hidden="true"></span>
+          <h2 class="section-title">Awards</h2>
+          <span class="section-meta">Recognition</span>
+        </div>
+        <div class="award-list">
+          {awards.map((award) => (
+            <div class="award-card">
+              <span class="award-year">{award.year}</span>
+              <div>
+                <p class="award-title">{award.title}</p>
+                <p class="award-event">{award.event}</p>
+              </div>
+            </div>
           ))}
         </div>
-      ))}
-    </div>
-  </section>
+      </div>
+    </section>
 
-  <hr class="section-divider" />
-
-  <!-- ---- Awards ---- -->
-  <section id="awards">
-    <div class="section-inner">
-      <p class="section-label">Recognition</p>
-      {awards.map((award) => (
-        <div class="award-card">
-          <span class="award-year">{award.year}</span>
-          <div class="award-body">
-            <p class="award-title">{award.title}</p>
-            <p class="award-event">{award.event}</p>
-          </div>
+    <!-- ---- Experience ---- -->
+    <section id="experience">
+      <div class="section-inner">
+        <div class="section-head">
+          <span class="section-node" aria-hidden="true"></span>
+          <h2 class="section-title">Experience</h2>
+          <span class="section-meta">Affiliations</span>
         </div>
-      ))}
-    </div>
-  </section>
+        <div class="org-list">
+          {EXPERIENCE.map((org, i) => (
+            <a class:list={['org-card', { current: i === 0 }]} href={org.href} target="_blank" rel="noopener">
+              <div class="org-head">
+                <h3 class="org-name">{org.name}</h3>
+                <span class="org-when">{org.when}</span>
+              </div>
+              <p class="org-role">{org.role}</p>
+              <p class="org-desc">{org.description}</p>
+              <span class="org-link">{org.linkLabel} ↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
 
-  <hr class="section-divider" />
-
-  <!-- ---- Organizations ---- -->
-  <section id="organizations">
-    <div class="section-inner">
-      <p class="section-label">Affiliations</p>
-      {ORGANIZATIONS.map((org) => (
-        <a class="org-card" href={org.href} target="_blank" rel="noopener">
-          <div class="org-head">
-            <h3 class="org-name">{org.name}</h3>
-            <span class="org-role">{org.role}</span>
-          </div>
-          <p class="org-desc">{org.description}</p>
-          <span class="org-link">
-            {org.linkLabel}
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
-            </svg>
-          </span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <hr class="section-divider" />
-
-  <!-- ---- Contact ---- -->
-  <section id="contact">
-    <div class="section-inner">
-      <p class="section-label">Get in touch</p>
-      <ul class="contact-list">
-        <li>
-          <span class="contact-label">Email</span>
-          <span class="contact-value">
-            <a href="mailto:cosimo.rulli@gmail.com">cosimo.rulli@gmail.com</a>
-          </span>
-        </li>
-        <li>
-          <span class="contact-label">GitHub</span>
-          <span class="contact-value">
-            <a href="https://github.com/CosimoRulli" target="_blank" rel="noopener">github.com/CosimoRulli</a>
-          </span>
-        </li>
-        <li>
-          <span class="contact-label">Scholar</span>
-          <span class="contact-value">
-            <a href="https://scholar.google.com/citations?user=mQPpmvUAAAAJ&hl=en&oi=ao" target="_blank" rel="noopener">Google Scholar</a>
-          </span>
-        </li>
-        <li>
-          <span class="contact-label">DBLP</span>
-          <span class="contact-value">
-            <a href="https://dblp.org/pid/314/6672.html" target="_blank" rel="noopener">dblp.org/pid/314/6672</a>
-          </span>
-        </li>
-        <li>
-          <span class="contact-label">ORCID</span>
-          <span class="contact-value">
-            <a href="https://orcid.org/0000-0003-0194-361X" target="_blank" rel="noopener">orcid.org/0000-0003-0194-361X</a>
-          </span>
-        </li>
-      </ul>
-    </div>
-  </section>
+    <!-- ---- Contact ---- -->
+    <section id="contact">
+      <div class="section-inner">
+        <div class="section-head">
+          <span class="section-node" aria-hidden="true"></span>
+          <h2 class="section-title">Contact</h2>
+          <span class="section-meta">Get in touch</span>
+        </div>
+        <ul class="contact-list">
+          {CONTACTS.map((c) => (
+            <li>
+              <span class="contact-label">{c.label}</span>
+              <a class="contact-value" href={c.href}
+                {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{c.text}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
 
   <footer class="site-footer">
     &copy; {new Date().getFullYear()} Cosimo Rulli
@@ -217,45 +284,69 @@ const ORGANIZATIONS = [
 </html>
 
 <script>
-  // ---- Active nav link via IntersectionObserver ----
-  const sections = document.querySelectorAll<HTMLElement>('section[id]');
-  const navLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
+  const ids = ['home', 'publications', 'awards', 'experience', 'contact'];
+  const miniLinks = document.querySelectorAll<SVGAElement>('[data-nav-link]');
+  const miniEdges = document.querySelectorAll<SVGLineElement>('.mini-edge');
+  const nav = document.querySelector<HTMLElement>('.graph-nav')!;
+  const hero = document.getElementById('home')!;
 
-  const setActive = (id: string) => {
-    navLinks.forEach((link) => {
-      link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+  // ---- Active vertex: highlight it and the edge we travelled along ----
+  let current = 'home';
+  let previous: string | null = null;
+
+  const paint = () => {
+    miniLinks.forEach((l) => l.classList.toggle('active', l.dataset.navLink === current));
+    miniEdges.forEach((e) => {
+      const { a, b } = e.dataset;
+      const touches = a === current || b === current;
+      const travelled = previous !== null &&
+        ((a === previous && b === current) || (a === current && b === previous));
+      e.classList.toggle('lit', touches);
+      e.classList.toggle('travelled', travelled);
     });
   };
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          setActive(entry.target.id);
-        }
-      }
-    },
-    { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-  );
+  const sectionEls = ids.map((id) => document.getElementById(id)!);
+  const updateActive = () => {
+    const line = window.innerHeight * 0.45;
+    let id = ids[0];
+    for (const el of sectionEls) if (el.getBoundingClientRect().top <= line) id = el.id;
+    // Bottom of the page: the last section wins even if it is short.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) id = ids[ids.length - 1];
+    if (id !== current) {
+      previous = current;
+      current = id;
+      paint();
+    }
+  };
+  window.addEventListener('scroll', updateActive, { passive: true });
+  window.addEventListener('resize', updateActive);
+  paint();
+  updateActive();
 
-  sections.forEach((s) => observer.observe(s));
+  // ---- Show the mini graph once the hero graph is out of view ----
+  const updateNav = () =>
+    nav.classList.toggle('visible', window.scrollY > hero.offsetHeight * 0.6);
+  window.addEventListener('scroll', updateNav, { passive: true });
+  window.addEventListener('resize', updateNav);
+  updateNav();
 
-  // ---- Mobile nav toggle ----
-  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle')!;
-  const navMenu = document.querySelector<HTMLUListElement>('.nav-links')!;
+  // ---- Hero graph: light up a vertex's edges and leaves on hover/focus ----
+  const heroNodes = document.querySelectorAll<SVGAElement>('.hero-graph .node');
+  const heroEdges = document.querySelectorAll<SVGLineElement>('.hero-graph .edge');
+  const leaves = document.querySelectorAll<SVGCircleElement>('.hero-graph .leaf');
 
-  toggle.addEventListener('click', () => {
-    const open = navMenu.classList.toggle('open');
-    toggle.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-
-  // Close mobile nav when a link is clicked
-  navLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      navMenu.classList.remove('open');
-      toggle.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
+  const focusNode = (id: string | null) => {
+    heroEdges.forEach((e) => {
+      e.classList.toggle('lit', id !== null && (e.dataset.a === id || e.dataset.b === id));
     });
+    leaves.forEach((l) => l.classList.toggle('lit', l.dataset.parent === id));
+  };
+  heroNodes.forEach((n) => {
+    const id = n.dataset.node!;
+    n.addEventListener('mouseenter', () => focusNode(id));
+    n.addEventListener('focus', () => focusNode(id));
+    n.addEventListener('mouseleave', () => focusNode(null));
+    n.addEventListener('blur', () => focusNode(null));
   });
 </script>
