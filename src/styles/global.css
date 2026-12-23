@@ -51,12 +51,6 @@ strong { color: var(--text-1); font-weight: 600; }
 }
 .skip-link:focus { left: 8px; }
 
-.grad-text {
-  background: var(--grad);
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent;
-}
-
 /* ---- Hero ---- */
 .hero {
   min-height: 100vh;
